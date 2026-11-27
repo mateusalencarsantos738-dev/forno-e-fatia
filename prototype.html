@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080707" />
+    <meta name="description" content="Protótipo navegável do site Forno & Fatia para apresentação a pizzarias." />
+    <title>Forno & Fatia — Protótipo navegável</title>
+    <link rel="stylesheet" href="./prototype.css" />
+    <script src="./prototype.js" defer></script>
+  </head>
+  <body>
+    <main class="prototype" aria-label="Protótipo navegável Forno & Fatia">
+      <div class="viewer" id="viewer">
+        <div class="stage" id="stage">
+          <img id="screen-image" src="./designs/inicio-rascunho.png" alt="Tela inicial do Forno & Fatia" draggable="false" />
+          <div class="payment-demo" id="payment-demo" hidden aria-label="Pagamento demonstrativo indisponível">
+            <span>Pagamento simulado</span>
+            <small>QR ilustrativo. Não use para pagar.</small>
+          </div>
+          <div class="hotspots" id="hotspots" aria-label="Áreas navegáveis da tela"></div>
+        </div>
+      </div>
+
+      <nav class="prototype-bar" aria-label="Navegação do protótipo">
+        <div class="bar-brand">
+          <span class="bar-mark" aria-hidden="true"></span>
+          <span>Forno & Fatia</span>
+          <span class="bar-tag">Protótipo</span>
+        </div>
+        <div class="bar-controls">
+          <button class="bar-button" id="prev-screen" type="button" aria-label="Tela anterior">←</button>
+          <label class="screen-select-label" for="screen-select">Tela</label>
+          <select id="screen-select" aria-label="Escolher tela do protótipo"></select>
+          <button class="bar-button" id="next-screen" type="button" aria-label="Próxima tela">→</button>
+        </div>
+        <div class="bar-note" id="bar-note">Clique nas áreas da tela ou escolha uma etapa.</div>
+      </nav>
+    </main>
+  </body>
+</html>
