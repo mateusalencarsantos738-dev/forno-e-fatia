@@ -79,11 +79,10 @@ const revealObserver = "IntersectionObserver" in window ? new IntersectionObserv
 }, { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }) : null;
 
 function observeSections() {
-  const targets = [...document.querySelectorAll(".home-categories-heading, .category-shortcuts, .home-menu-heading, .home-menu-track, .promo-copy, .home-next, .process-grid article")];
+  const targets = [...document.querySelectorAll(".home-categories-heading, .home-menu-heading, .promo-copy, .home-next, .process-grid")];
   for (const [index, target] of targets.entries()) {
     target.dataset.motionKey = `${currentRoute().page}:${index}`;
-    if (revealedSections.has(target.dataset.motionKey) || reducedMotion.matches || !revealObserver) target.classList.add("motion-seen");
-    else revealObserver.observe(target);
+    if (!revealedSections.has(target.dataset.motionKey) && !reducedMotion.matches) revealObserver?.observe(target);
   }
 }
 
@@ -241,9 +240,17 @@ function renderSummary(nextRoute, buttonText) {
 }
 
 function renderIdentification() {
-  return `<div class="page-shell identity-page"><div class="checkout-steps"><span class="current">1. Identificação</span><span>2. Entrega</span><span>3. Pagamento</span></div><div class="center-heading"><p class="section-kicker">Quase lá</p><h1>Como deseja continuar?</h1><p>Para esta demonstração, siga como visitante. Nenhuma conta será criada.</p></div>
+  return `<div class="page-shell identity-page">${checkoutSteps(0)}<div class="center-heading"><p class="section-kicker">Quase lá</p><h1>Como deseja continuar?</h1><p>Para esta demonstração, siga como visitante. Nenhuma conta será criada.</p></div>
     <div class="identity-card"><div class="identity-icon" aria-hidden="true">↗</div><div><h2>Continuar como visitante</h2><p>Escolha a forma de receber e veja o restante do pedido sem criar uma conta.</p></div><a class="button" href="#entrega">Continuar →</a></div>
     <p class="identity-footnote">Entrada e criação de conta entram em uma versão futura do produto.</p></div>`;
+}
+
+function checkoutSteps(current) {
+  const steps = ["Identificação", "Entrega ou retirada", "Pagamento"];
+  return `<ol class="checkout-steps" aria-label="Etapas do pedido">${steps.map((step, index) => {
+    const status = index === current ? 'class="current" aria-current="step"' : index < current ? 'class="complete"' : "";
+    return `<li ${status}>${index + 1}. ${step}</li>`;
+  }).join("")}</ol>`;
 }
 
 function formField(label, name, placeholder, required = true, extra = "") {
@@ -253,23 +260,23 @@ function formField(label, name, placeholder, required = true, extra = "") {
 
 function renderDelivery() {
   const isDelivery = state.deliveryMode === "entrega";
-  return `<div class="page-shell delivery-page"><div class="checkout-steps"><span>1. Identificação</span><span class="current">2. Entrega ou retirada</span><span>3. Pagamento</span></div><div class="delivery-layout"><div><p class="section-kicker">Seu pedido, do seu jeito</p><h1>Como você quer receber?</h1><p class="page-lead">Escolha a forma de recebimento e informe os detalhes.</p>
+  return `<div class="page-shell delivery-page">${checkoutSteps(1)}<div class="delivery-layout"><div><p class="section-kicker">Seu pedido, do seu jeito</p><h1>Como você quer receber?</h1><p class="page-lead">Escolha a forma de recebimento e informe os detalhes.</p>
       <div class="delivery-options" role="group" aria-label="Forma de recebimento"><button type="button" class="delivery-option ${isDelivery ? "selected" : ""}" data-action="delivery-mode" data-value="entrega" aria-pressed="${isDelivery}"><img src="./assets/places/entrega.webp" alt="" /><span><strong>Entrega em casa</strong><small>Receba no seu endereço.</small></span><span class="radio-dot"></span></button><button type="button" class="delivery-option ${!isDelivery ? "selected" : ""}" data-action="delivery-mode" data-value="retirada" aria-pressed="${!isDelivery}"><img src="./assets/places/retirada.webp" alt="" /><span><strong>Retirar na loja</strong><small>Busque sua pizza no balcão.</small></span><span class="radio-dot"></span></button></div>
       <form id="delivery-form" class="address-card">${isDelivery ? `<h2>Endereço de entrega</h2><div class="form-grid">${formField("CEP", "cep", "Digite o CEP", true, 'inputmode="numeric" pattern="[0-9]{5}-?[0-9]{3}"')}${formField("Número", "numero", "Nº do imóvel")}${formField("Rua", "rua", "Nome da rua")}${formField("Bairro", "bairro", "Nome do bairro")}${formField("Complemento", "complemento", "Apto, bloco, casa", false)}${formField("Cidade", "cidade", "Sua cidade")}</div><label class="form-field"><span>Instruções de entrega</span><textarea name="instrucoes" rows="2" placeholder="Portaria, ponto de referência, preferências...">${escapeHtml(state.address.instrucoes || "")}</textarea></label>` : `<h2>Retirada na loja</h2><p>Você poderá buscar o pedido no balcão. O endereço e o horário reais serão configurados pela pizzaria cliente.</p>`}<button class="button button-wide" type="submit">Continuar para pagamento <span aria-hidden="true">→</span></button></form>
     </div>${renderSummary(null, "")}</div></div>`;
 }
 
 function renderPayment() {
-  return `<div class="page-shell payment-page"><div class="checkout-steps"><span>1. Identificação</span><span>2. Entrega</span><span class="current">3. Pagamento</span></div><div class="checkout-layout"><div><a class="back-link" href="#entrega">‹ Voltar para entrega</a><p class="section-kicker">Demonstração</p><h1>Pagamento</h1><p class="page-lead">Veja como esta etapa ficará no site da pizzaria.</p><div class="notice"><strong>Pagamento não disponível nesta demonstração.</strong><span>Não informe dados de cartão nem faça transferências. O botão abaixo apenas mostra a próxima tela.</span></div><div class="payment-options"><span class="payment-option selected">Pix</span><span class="payment-option">Cartão</span><span class="payment-option">Pagar na entrega</span></div><button class="button button-wide" type="button" data-action="simulate-order">Simular confirmação <span aria-hidden="true">→</span></button></div>${renderSummary(null, "")}</div></div>`;
+  return `<div class="page-shell payment-page">${checkoutSteps(2)}<div class="checkout-layout"><div><a class="back-link" href="#entrega">‹ Voltar para entrega</a><p class="section-kicker">Demonstração</p><h1>Pagamento</h1><p class="page-lead">Veja como esta etapa ficará no site da pizzaria.</p><div class="notice"><strong>Pagamento não disponível nesta demonstração.</strong><span>Não informe dados de cartão nem faça transferências. O botão abaixo apenas mostra a próxima tela.</span></div><div class="payment-options"><span class="payment-option selected">Pix</span><span class="payment-option">Cartão</span><span class="payment-option">Pagar na entrega</span></div><button class="button button-wide" type="button" data-action="simulate-order">Simular confirmação <span aria-hidden="true">→</span></button></div>${renderSummary(null, "")}</div></div>`;
 }
 
 function renderConfirmation() {
-  return `<div class="page-shell confirmation-page"><div class="confirm-mark" aria-hidden="true">✓</div><p class="section-kicker">Demonstração</p><h1>Pedido simulado!</h1><p>Este é um exemplo da confirmação que o cliente receberá. Nenhum pedido foi enviado à pizzaria.</p><div class="demo-order-number">Pedido de exemplo <strong>#DEMO-1048</strong></div>${renderTimeline(0)}<div class="confirm-actions"><a class="button" href="#acompanhamento">Ver acompanhamento →</a><a class="button button-outline" href="#cardapio">Voltar ao cardápio</a></div></div>`;
+  return `<div class="page-shell confirmation-page"><div class="confirm-mark" aria-hidden="true"><span>✓</span></div><p class="section-kicker">Demonstração</p><h1>Pedido simulado!</h1><p>Este é um exemplo da confirmação que o cliente receberá. Nenhum pedido foi enviado à pizzaria.</p><div class="demo-order-number">Pedido de exemplo <strong>#DEMO-1048</strong></div>${renderTimeline(0)}<div class="confirm-actions"><a class="button" href="#acompanhamento">Ver acompanhamento →</a><a class="button button-outline" href="#cardapio">Voltar ao cardápio</a></div></div>`;
 }
 
 function renderTimeline(active) {
   const steps = state.deliveryMode === "retirada" ? ["Confirmado", "Em preparo", "Pronto para retirada", "Retirado"] : ["Confirmado", "Em preparo", "Saiu para entrega", "Entregue"];
-  return `<ol class="order-timeline">${steps.map((step, index) => `<li class="${index <= active ? "active" : ""}"><span>${index < active ? "✓" : index + 1}</span><strong>${step}</strong></li>`).join("")}</ol>`;
+  return `<ol class="order-timeline">${steps.map((step, index) => `<li class="${index <= active ? "active" : ""}" ${index === active ? 'aria-current="step"' : ""}><span>${index < active ? "✓" : index + 1}</span><strong>${step}</strong></li>`).join("")}</ol>`;
 }
 
 function renderTracking() {
@@ -288,7 +295,19 @@ function renderPreparation() {
   return `<div class="page-shell preparation-page"><p class="section-kicker">Feito com tempo e calor</p><h1>Nosso preparo</h1><p class="page-lead">Pizzas artesanais que nascem da massa, dos ingredientes e do forno.</p><div class="process-grid">${steps.map(([number, title, description, className]) => `<article><div class="process-photo ${className}" role="img" aria-label="${title}"></div><div class="process-caption"><span>${number}</span><div><h2>${title}</h2><p>${description}</p></div></div></article>`).join("")}</div><a class="button" href="#cardapio">Ver o cardápio →</a></div>`;
 }
 
-function render(action = "") {
+function moveSelectionTrace(previous, selected) {
+  if (!selected || reducedMotion.matches) return;
+  const next = selected.getBoundingClientRect();
+  if (previous && Math.abs(previous.bottom - next.bottom) < 4) {
+    selected.style.setProperty("--trace-offset", `${previous.left + previous.width / 2 - next.left - next.width / 2}px`);
+  }
+  if (previous && selected.classList.contains("hero-thumb")) {
+    selected.style.setProperty("--trace-rise", `${previous.top - next.top}px`);
+  }
+  selected.classList.add("trace-moving");
+}
+
+function render(action = "", trigger = null) {
   const whatsappPopover = document.querySelector("#whatsapp-popover");
   if (whatsappPopover) {
     whatsappPopover.hidden = true;
@@ -298,7 +317,20 @@ function render(action = "") {
   const routeKey = location.hash || "#inicio";
   const routeChanged = routeKey !== lastRenderedRoute;
   lastRenderedRoute = routeKey;
-  renderHeader(page);
+  const navBefore = routeChanged ? document.querySelector(".primary-nav .active") : null;
+  const navRect = navBefore?.getBoundingClientRect();
+  const navHref = navBefore?.getAttribute("href");
+  const stepBefore = document.querySelector(".checkout-steps .current")?.getBoundingClientRect();
+  const choiceBefore = trigger?.parentElement.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
+  const main = document.querySelector("#conteudo");
+  const previousScroll = action === "hero"
+    ? Array.from(main.querySelectorAll(".home-menu-track"), (track) => track.scrollLeft)
+    : [];
+  if (routeChanged || action.startsWith("cart-")) renderHeader(page);
+  if (routeChanged) {
+    const currentNav = document.querySelector(".primary-nav .active");
+    if (currentNav?.getAttribute("href") !== navHref) moveSelectionTrace(navRect, currentNav);
+  }
   if (pendingCartFeedback) {
     document.querySelector(".header-cart")?.classList.add("cart-feedback");
     pendingCartFeedback = false;
@@ -314,7 +346,6 @@ function render(action = "") {
     : page === "confirmacao" ? renderConfirmation()
     : page === "acompanhamento" ? renderTracking()
     : renderPreparation();
-  const main = document.querySelector("#conteudo");
   if (revealObserver) main.querySelectorAll("[data-motion-key]").forEach((target) => revealObserver.unobserve(target));
   main.classList.remove("route-enter", "hero-switch", "cart-update", "detail-update", "delivery-update", "catalog-update");
   main.innerHTML = content;
@@ -324,9 +355,25 @@ function render(action = "") {
   else if (["size", "crust", "detail-increase", "detail-decrease"].includes(action)) main.classList.add("detail-update");
   else if (action === "delivery-mode") main.classList.add("delivery-update");
   else if (["category", "pizza-style"].includes(action)) main.classList.add("catalog-update");
+  if (routeChanged) moveSelectionTrace(stepBefore, main.querySelector(".checkout-steps .current"));
+  if (trigger) {
+    const selector = `[data-action="${action}"]`;
+    if (["category", "pizza-style", "size", "crust", "delivery-mode", "hero"].includes(action)) {
+      moveSelectionTrace(choiceBefore, main.querySelector(`${selector}[aria-pressed="true"]`));
+    }
+    if (action.startsWith("cart-") && action !== "cart-remove") {
+      main.querySelector(`${selector}[data-index="${trigger.dataset.index}"]`)?.closest(".cart-item")?.classList.add("item-updated");
+    }
+  }
+  if (action === "delivery-mode") announce(state.deliveryMode === "entrega" ? "Entrega em casa selecionada." : "Retirada na loja selecionada.");
+  if (["category", "pizza-style"].includes(action)) {
+    const count = main.querySelectorAll(".pizza-grid .pizza-card").length;
+    announce(`${count} ${count === 1 ? "produto encontrado" : "produtos encontrados"}.`);
+  }
   observeSections();
   document.title = `${["pizza", "produto"].includes(page) ? byId[id]?.name || "Produto" : page === "inicio" ? "Pizzas artesanais" : page.charAt(0).toUpperCase() + page.slice(1)} — Forno & Fatia`;
-  document.querySelectorAll(".home-menu-track").forEach((carousel) => {
+  main.querySelectorAll(".home-menu-track").forEach((carousel, index) => {
+    if (previousScroll[index]) carousel.scrollLeft = previousScroll[index];
     carousel.addEventListener("scroll", () => syncCarouselControls(carousel), { passive: true });
     syncCarouselControls(carousel);
   });
@@ -336,10 +383,15 @@ function syncCarouselControls(carousel) {
   const controls = carousel.closest(".home-menu-row")?.querySelector(".home-menu-controls");
   if (!controls) return;
   const cards = carousel.querySelectorAll(".pizza-card");
+  const canScroll = carousel.scrollWidth > carousel.clientWidth + 2;
+  controls.classList.toggle("is-static", !canScroll);
+  carousel.closest(".home-menu-row").classList.toggle("can-scroll", canScroll);
   const card = carousel.querySelector(".pizza-card");
   const step = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(carousel).gap || 0) : 1;
   const position = Math.min(cards.length, Math.round(carousel.scrollLeft / step) + 1);
-  controls.querySelector(".carousel-position").textContent = `${String(position).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")}`;
+  const counter = controls.querySelector(".carousel-position");
+  const label = `${String(position).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")}`;
+  if (counter.textContent !== label) counter.textContent = label;
   controls.querySelector('[data-action="carousel-prev"]').disabled = carousel.scrollLeft < 2;
   controls.querySelector('[data-action="carousel-next"]').disabled = carousel.scrollLeft >= carousel.scrollWidth - carousel.clientWidth - 2;
 }
@@ -357,7 +409,7 @@ document.addEventListener("click", (event) => {
   if (action === "carousel-prev" || action === "carousel-next") {
     const carousel = document.getElementById(button.dataset.carousel);
     if (!carousel) return;
-    carousel.scrollBy({ left: (action === "carousel-next" ? 1 : -1) * carousel.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    carousel.scrollBy({ left: (action === "carousel-next" ? 1 : -1) * carousel.clientWidth, behavior: reducedMotion.matches ? "auto" : "smooth" });
     return;
   }
   if (action === "home-category") {
@@ -366,10 +418,18 @@ document.addEventListener("click", (event) => {
     navigate("cardapio");
     return;
   }
+  if (button.getAttribute("aria-pressed") === "true") return;
   if (action === "hero") state.heroIndex = Number(button.dataset.index);
   if (action === "category") state.category = button.dataset.category;
   if (action === "pizza-style") state.pizzaStyle = button.dataset.style;
-  if (action === "reset-search") { state.category = "Todas"; state.pizzaStyle = "Todas"; navigate("cardapio"); }
+  if (action === "reset-search") {
+    state.category = "Todas";
+    state.pizzaStyle = "Todas";
+    if (location.hash === "#cardapio") {
+      render("category");
+      document.querySelector('.filter[aria-pressed="true"]')?.focus({ preventScroll: true });
+    } else navigate("cardapio");
+  }
   if (action === "size") state.detailSize = button.dataset.value;
   if (action === "crust") state.detailCrust = button.dataset.value;
   if (action === "detail-decrease") state.detailQty = Math.max(1, state.detailQty - 1);
@@ -399,11 +459,11 @@ document.addEventListener("click", (event) => {
   if (!new Set(["add-to-cart", "reset-search", "simulate-order"]).has(action)) {
     const focusValue = button.dataset.category || button.dataset.style || button.dataset.value;
     const focusIndex = button.dataset.index;
-    render(action);
+    render(action, button);
     if (["hero", "category", "pizza-style", "size", "crust", "delivery-mode", "detail-increase", "detail-decrease", "cart-increase", "cart-decrease", "cart-remove"].includes(action)) {
       const attribute = action === "category" ? "category" : action === "pizza-style" ? "style" : action === "hero" || action.startsWith("cart-") ? "index" : "value";
       const selector = `[data-action="${action}"]${focusValue || focusIndex ? `[data-${attribute}="${focusValue || focusIndex}"]` : ""}`;
-      requestAnimationFrame(() => (document.querySelector(selector) || document.querySelector('[data-action="cart-increase"], .empty-cart .button, .summary-card .button'))?.focus({ preventScroll: true }));
+      (document.querySelector(selector) || document.querySelector('[data-action="cart-increase"], .empty-cart .button, .summary-card .button'))?.focus({ preventScroll: true });
     }
   }
 });
