@@ -37,3 +37,4 @@ O botão flutuante de WhatsApp também é demonstrativo enquanto não houver nú
 - [PLANO_ANIMACOES.md](PLANO_ANIMACOES.md): escopo das animações da interface; movimento da pizza com Higgsfield fica para depois.
 - [PLANO_REFINAMENTO_ANIMACOES.md](PLANO_REFINAMENTO_ANIMACOES.md): direção visual e ordem de execução para refinar as animações antes de encerrar a etapa 3.
 - [PLANO_MVP.md](PLANO_MVP.md): caminho para transformar a demonstração em um produto vendável a pizzarias.
+- [CONTRIBUTING.md](CONTRIBUTING.md): fluxo de branches e pull requests para contribuir.
