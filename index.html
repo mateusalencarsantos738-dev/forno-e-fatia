@@ -15,9 +15,87 @@
     <header class="site-header" id="site-header"></header>
     <main id="conteudo" tabindex="-1"></main>
     <footer class="site-footer">
-      <a class="wordmark wordmark-small" href="#inicio">Forno <span>&</span> Fatia</a>
-      <p>Pizzas artesanais, feitas para compartilhar.</p>
-      <p class="footer-demo">Site demonstrativo · <a href="./prototype.html">Ver mockups originais</a></p>
+      <div class="page-shell">
+        <section class="footer-club" aria-labelledby="footer-club-title">
+          <div class="footer-club-copy">
+            <svg class="footer-club-icon" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="8" width="18" height="4" rx="1" />
+              <path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13m0-13C9 8 6 7 6 4.8a2.3 2.3 0 0 1 4-1.5C11.2 4.6 12 6.4 12 8Zm0 0c3 0 6-1 6-3.2a2.3 2.3 0 0 0-4-1.5C12.8 4.6 12 6.4 12 8Z" />
+            </svg>
+            <div>
+              <h2 id="footer-club-title">Clube Forno &amp; Fatia</h2>
+              <p>Ofertas e novidades da pizzaria. Cadastro demonstrativo.</p>
+            </div>
+          </div>
+          <form class="footer-club-form" id="footer-club-form" aria-label="Cadastro no clube">
+            <label class="sr-only" for="footer-club-email">Seu e-mail</label>
+            <div class="footer-club-fields">
+              <input id="footer-club-email" type="email" autocomplete="email" placeholder="Digite seu e-mail" required />
+              <button type="submit">Inscrever-se</button>
+            </div>
+            <p class="footer-club-status" id="footer-club-status" role="status"></p>
+          </form>
+        </section>
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="wordmark wordmark-small" href="#inicio" aria-label="Forno e Fatia, início">Forno <span>&</span> Fatia</a>
+            <p>Pizzas artesanais, feitas para compartilhar.</p>
+          </div>
+          <nav aria-labelledby="footer-explore-title">
+            <h2 id="footer-explore-title">Explore</h2>
+            <ul>
+              <li><a href="#inicio">Início</a></li>
+              <li><a href="#cardapio">Cardápio completo</a></li>
+              <li><a href="#preparo">Nosso preparo</a></li>
+              <li><a href="#contato" data-footer-jump>Contato</a></li>
+              <li><a href="#localizacao" data-footer-jump>Localização</a></li>
+            </ul>
+          </nav>
+          <nav aria-labelledby="footer-menu-title">
+            <h2 id="footer-menu-title">Cardápio</h2>
+            <ul>
+              <li><button type="button" data-action="home-category" data-category="Pizzas">Pizzas</button></li>
+              <li><button type="button" data-action="home-category" data-category="Acompanhamentos">Acompanhamentos</button></li>
+              <li><button type="button" data-action="home-category" data-category="Bebidas">Bebidas</button></li>
+              <li><button type="button" data-action="home-category" data-category="Combos">Combos</button></li>
+              <li><button type="button" data-action="home-category" data-category="Sobremesas">Sobremesas</button></li>
+              <li><button type="button" data-action="home-category" data-category="Promoções">Promoções</button></li>
+            </ul>
+          </nav>
+          <section class="footer-info" id="contato" tabindex="-1" aria-labelledby="footer-contact-title">
+            <h2 id="footer-contact-title">Contato</h2>
+            <address>
+              <p class="footer-detail">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A18 18 0 0 1 12 19a18 18 0 0 1-5.5-5.5A18 18 0 0 1 3.6 5.7a2 2 0 0 1 2-2.2h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.5 2.1L9.4 11.4a14 14 0 0 0 5.2 5.2l1.3-1.3a2 2 0 0 1 2.1-.5l2.3.5a2 2 0 0 1 1.7 1.6Z" /></svg>
+                <span>(11) 0000-0000</span>
+              </p>
+              <p class="footer-detail">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
+                <span class="footer-email">contato@fornoefatia.example</span>
+              </p>
+            </address>
+            <p class="footer-example">Canais fictícios</p>
+          </section>
+          <section class="footer-info" id="localizacao" tabindex="-1" aria-labelledby="footer-location-title">
+            <h2 id="footer-location-title">Localização e horários</h2>
+            <address>
+              <p class="footer-detail">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                <span>Rua do Forno, 128<br />Vila da Massa · São Paulo, SP</span>
+              </p>
+            </address>
+            <p class="footer-detail">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              <span>Ter a qui · 18h às 23h<br />Sex a dom · 18h à meia-noite</span>
+            </p>
+            <p class="footer-example">Endereço e horários fictícios</p>
+          </section>
+        </div>
+        <div class="footer-bottom">
+          <p>Forno &amp; Fatia · Site demonstrativo</p>
+          <a href="./prototype.html">Ver mockups originais</a>
+        </div>
+      </div>
     </footer>
     <div class="whatsapp-widget" id="whatsapp-widget"></div>
     <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>

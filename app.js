@@ -123,6 +123,7 @@ function renderHeader(page) {
         ${nav("Início", "inicio", page === "inicio")}
         ${nav("Cardápio", "cardapio", ["cardapio", "busca", "pizza", "produto"].includes(page))}
         ${nav("Nosso preparo", "preparo", page === "preparo")}
+        <a class="nav-link" href="#contato" data-footer-jump>Contato</a>
       </nav>
       <form class="header-search" id="header-search" role="search">
         <span aria-hidden="true">⌕</span><input name="termo" type="search" aria-label="Buscar no cardápio" placeholder="Buscar no cardápio" autocomplete="off" />
@@ -397,6 +398,16 @@ function syncCarouselControls(carousel) {
 }
 
 document.addEventListener("click", (event) => {
+  const footerLink = event.target.closest("[data-footer-jump]");
+  if (footerLink && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+    const section = document.getElementById(footerLink.hash.slice(1));
+    if (section) {
+      event.preventDefault();
+      section.focus({ preventScroll: true });
+      section.scrollIntoView({ block: "center" });
+      return;
+    }
+  }
   const button = event.target.closest("[data-action]");
   if (!button) return;
   const action = button.dataset.action;
@@ -415,7 +426,13 @@ document.addEventListener("click", (event) => {
   if (action === "home-category") {
     state.category = button.dataset.category;
     state.pizzaStyle = "Todas";
-    navigate("cardapio");
+    if (location.hash === "#cardapio") {
+      render("category");
+      window.scrollTo(0, 0);
+      document.querySelector('.filter[aria-pressed="true"]')?.focus({ preventScroll: true });
+    } else {
+      navigate("cardapio");
+    }
     return;
   }
   if (button.getAttribute("aria-pressed") === "true") return;
@@ -470,9 +487,16 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("input", (event) => {
   if (event.target.closest("#delivery-form") && event.target.name) state.address[event.target.name] = event.target.value;
+  if (event.target.id === "footer-club-email") document.querySelector("#footer-club-status").textContent = "";
 });
 
 document.addEventListener("submit", (event) => {
+  if (event.target.id === "footer-club-form") {
+    event.preventDefault();
+    event.target.reset();
+    document.querySelector("#footer-club-status").textContent = "Inscrição simulada. Nenhum e-mail foi enviado.";
+    return;
+  }
   if (event.target.id === "header-search") {
     event.preventDefault();
     const term = new FormData(event.target).get("termo").toString().trim();
